@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Subject</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Data Storage -->
+    <script src="./js/dataStorage.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-blue': '#1e40af',
+                        'secondary-green': '#10b981',
+                        'bg-light': '#f9fafb',
+                        'card-bg': '#ffffff',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+
+        function handleAddSubject() {
+            const subjectData = {
+                subjectName: document.getElementById('subjectName').value,
+                subjectCode: document.getElementById('subjectCode').value,
+                description: document.getElementById('description').value,
+            };
+            
+            console.log("Attempting to add subject:", subjectData);
+
+            // Save to local storage
+            const result = smsStorage.saveSubject(subjectData);
+            
+            const feedbackBox = document.getElementById('feedbackBox');
+            
+            if (result.success) {
+                feedbackBox.textContent = `Subject "${subjectData.subjectName} (${subjectData.subjectCode})" added successfully! (ID: ${result.id})`;
+                feedbackBox.classList.remove('hidden', 'bg-red-100');
+                feedbackBox.classList.add('bg-green-100', 'text-green-800');
+                
+                // Clear the form after successful submission
+                document.getElementById('subjectForm').reset();
+                
+                // Show subject list
+                displaySubjectList();
+            } else {
+                feedbackBox.textContent = `Error adding subject: ${result.error}`;
+                feedbackBox.classList.remove('hidden', 'bg-green-100');
+                feedbackBox.classList.add('bg-red-100', 'text-red-800');
+            }
+        }
+
+        function displaySubjectList() {
+            const subjects = smsStorage.getAllSubjects();
+            const container = document.getElementById('subjectListContainer');
+            
+            if (!container) {
+                // Create subject list container if it doesn't exist
+                const subjectListHTML = `
+                    <div class="mt-8">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">Defined Subjects 📚</h2>
+                        <div id="subjectListContainer" class="grid grid-cols-1 gap-4"></div>
+                    </div>
+                `;
+                document.querySelector('main > div').insertAdjacentHTML('beforeend', subjectListHTML);
+            }
+            
+            const listContainer = document.getElementById('subjectListContainer');
+            listContainer.innerHTML = '';
+            
+            if (subjects.length === 0) {
+                listContainer.innerHTML = '<p class="text-gray-500 text-center p-4">No subjects defined yet.</p>';
+                return;
+            }
+            
+            subjects.reverse().forEach(subject => {
+                const subjectCard = document.createElement('div');
+                subjectCard.className = 'p-5 bg-white border border-gray-200 rounded-lg shadow-sm mb-4';
+                subjectCard.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <h3 class="text-xl font-bold text-primary-blue mb-2">${subject.subjectName}</h3>
+                            <div class="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
+                                <p><span class="font-semibold text-gray-600">ID:</span> ${subject.id}</p>
+                                <p><span class="font-semibold text-gray-600">Code:</span> ${subject.subjectCode}</p>
+                            </div>
+                            <p class="mt-2 text-xs text-gray-500"><span class="font-semibold text-gray-600">Description:</span> ${subject.description || 'N/A'}</p>
+                        </div>
+                        <button onclick="deleteSubject(${subject.id})" class="ml-4 bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm transition duration-150">
+                            Delete
+                        </button>
+                    </div>
+                `;
+                listContainer.appendChild(subjectCard);
+            });
+        }
+
+        function deleteSubject(subjectId) {
+            if (confirm('Are you sure you want to delete this subject?')) {
+                const result = smsStorage.delete('subjects', subjectId);
+                if (result.success) {
+                    displaySubjectList();
+                    
+                    const feedbackBox = document.getElementById('feedbackBox');
+                    feedbackBox.textContent = `Subject deleted successfully!`;
+                    feedbackBox.classList.remove('hidden', 'bg-green-100');
+                    feedbackBox.classList.add('bg-red-100', 'text-red-800');
+                }
+            }
+        }
+
+        // Load existing subjects on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            displaySubjectList();
+        });
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+    </style>
+</head>
+<body class="bg-bg-light min-h-screen font-sans">
+
+    <!-- Header & Navigation -->
+    <header class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div class="text-2xl font-extrabold text-primary-blue flex items-center">
+                <svg class="w-6 h-6 mr-2 text-secondary-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.467 9.5 3.5 6.5 3.5 3.5 3.5 2 6.5 2 9.5c0 3 1.5 6 4.5 6.5m5.5-12c1.168.786 2.5 2.753 5.5 2.753 3 0 4.5-3 4.5-6s-1.5-6-4.5-6.5m-11 5.5v13m0-13v13"></path></svg>
+                Subject Data Entry
+            </div>
+            <nav class="hidden sm:block">
+                <a href="./index.html" class="text-gray-600 hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition duration-150">← Back to Dashboard</a>
+                <a href="#" class="text-white bg-secondary-green hover:bg-green-600 px-3 py-2 rounded-full text-sm font-medium transition duration-150 shadow-md ml-4">SQL Schema</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area: Subject Form -->
+    <main class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="bg-card-bg p-8 rounded-xl shadow-lg border-t-8 border-primary-blue">
+            <h1 class="text-3xl font-bold text-gray-800 mb-6">Define New Academic Subject</h1>
+            <p class="text-gray-500 mb-6">This record will be used when creating new classes.</p>
+
+            <!-- Feedback Message Box -->
+            <div id="feedbackBox" class="hidden p-3 rounded-lg text-sm font-medium mb-4" role="alert">
+                <!-- Message will be inserted here -->
+            </div>
+
+            <form id="subjectForm" onsubmit="event.preventDefault(); handleAddSubject();">
+                <div class="grid grid-cols-1 gap-6">
+                    
+                    <!-- Subject Name -->
+                    <div>
+                        <label for="subjectName" class="block text-sm font-medium text-gray-700 mb-1">Subject Name</label>
+                        <input type="text" id="subjectName" name="subjectName" required class="w-full p-2 border border-gray-300 rounded-lg focus:ring-primary-blue focus:border-primary-blue transition duration-150" placeholder="e.g., Advanced Placement Calculus AB">
+                    </div>
+
+                    <!-- Subject Code -->
+                    <div>
+                        <label for="subjectCode" class="block text-sm font-medium text-gray-700 mb-1">Subject Code (Unique)</label>
+                        <input type="text" id="subjectCode" name="subjectCode" required class="w-full p-2 border border-gray-300 rounded-lg focus:ring-primary-blue focus:border-primary-blue transition duration-150" placeholder="e.g., MATH401">
+                    </div>
+                </div>
+
+                <!-- Description (Full Width) -->
+                <div class="mt-6">
+                    <label for="description" class="block text-sm font-medium text-gray-700 mb-1">Subject Description</label>
+                    <textarea id="description" name="description" rows="4" placeholder="Briefly describe the content and objectives of the subject." class="w-full p-2 border border-gray-300 rounded-lg focus:ring-primary-blue focus:border-primary-blue transition duration-150"></textarea>
+                </div>
+                
+                <!-- Submit Button -->
+                <div class="mt-8 flex justify-end">
+                    <button type="submit" class="bg-primary-blue text-white font-semibold py-2 px-6 rounded-full shadow-lg hover:bg-blue-800 transition duration-150 ease-in-out transform hover:scale-105">
+                        <span class="flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                            Save Subject Definition
+                        </span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+</body>
+</html>

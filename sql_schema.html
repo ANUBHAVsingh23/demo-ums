@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClassBaseOverview</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-blue': '#1e40af',
+                        'secondary-green': '#10b981',
+                        'bg-light': '#f9fafb',
+                        'card-bg': '#ffffff',
+                        'pk-color': '#f59e0b', /* Amber */
+                        'fk-color': '#3b82f6', /* Blue */
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+    </style>
+</head>
+<body class="bg-bg-light min-h-screen font-sans">
+
+    <!-- Header & Navigation -->
+    <header class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div class="text-2xl font-extrabold text-primary-blue flex items-center">
+                <svg class="w-6 h-6 mr-2 text-secondary-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10M10 7v10M16 7v10M20 7v10M4 14h16M4 10h16"></path></svg>
+                Database Schema: 7 Tables
+            </div>
+            <nav class="hidden sm:block">
+                <a href="./index.html" class="text-gray-600 hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition duration-150">← Back to Dashboard</a>
+                <a href="./reports.html" class="text-white bg-secondary-green hover:bg-green-600 px-3 py-2 rounded-full text-sm font-medium transition duration-150 shadow-md ml-4">Reports</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <h1 class="text-4xl font-bold text-gray-800 mb-2">Relational Model Overview</h1>
+        <p class="text-lg text-gray-500 mb-8">Visualization of tables, columns, and relationships (PK: Primary Key, FK: Foreign Key).</p>
+
+        <!-- Schema Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            
+            <!-- Table: Students -->
+            <div class="bg-card-bg p-6 rounded-xl shadow-lg border-t-4 border-primary-blue">
+                <h2 class="text-2xl font-bold text-primary-blue mb-3">Students</h2>
+                <ul class="space-y-2 text-sm">
+                    <li class="font-bold text-pk-color">StudentID (PK)</li>
+                    <li>FirstName</li>
+                    <li>LastName</li>
+                    <li>DateOfBirth</li>
+                    <li>GradeLevel</li>
+                    <li>EnrollmentDate</li>
+                </ul>
+            </div>
+
+            <!-- Table: Teachers -->
+            <div class="bg-card-bg p-6 rounded-xl shadow-lg border-t-4 border-primary-blue">
+                <h2 class="text-2xl font-bold text-primary-blue mb-3">Teachers</h2>
+                <ul class="space-y-2 text-sm">
+                    <li class="font-bold text-pk-color">TeacherID (PK)</li>
+                    <li>FirstName</li>
+                    <li>LastName</li>
+                    <li>HireDate</li>
+                    <li>Email</li>
+                </ul>
+            </div>
+
+            <!-- Table: Subjects -->
+            <div class="bg-card-bg p-6 rounded-xl shadow-lg border-t-4 border-secondary-green">
+                <h2 class="text-2xl font-bold text-secondary-green mb-3">Subjects</h2>
+                <ul class="space-y-2 text-sm">
+                    <li class="font-bold text-pk-color">SubjectID (PK)</li>
+                    <li>SubjectCode (Unique)</li>
+                    <li>SubjectName</li>
+                    <li>Description</li>
+                </ul>
+            </div>
+
+            <!-- Table: Classes -->
+            <div class="bg-card-bg p-6 rounded-xl shadow-lg border-t-4 border-secondary-green">
+                <h2 class="text-2xl font-bold text-secondary-green mb-3">Classes</h2>
+                <ul class="space-y-2 text-sm">
+                    <li class="font-bold text-pk-color">ClassID (PK)</li>
+                    <li>ClassName</li>
+                    <li class="font-semibold text-fk-color">SubjectID (FK -> Subjects)</li>
+                    <li class="font-semibold text-fk-color">TeacherID (FK -> Teachers)</li>
+                    <li>Semester</li>
+                </ul>
+            </div>
+
+            <!-- Table: Enrollments (Junction Table) -->
+            <div class="bg-card-bg p-6 rounded-xl shadow-lg border-t-4 border-indigo-500">
+                <h2 class="text-2xl font-bold text-indigo-700 mb-3">Enrollments</h2>
+                <ul class="space-y-2 text-sm">
+                    <li class="font-bold text-pk-color">EnrollmentID (PK)</li>
+                    <li class="font-semibold text-fk-color">StudentID (FK -> Students)</li>
+                    <li class="font-semibold text-fk-color">ClassID (FK -> Classes)</li>
+                    <li>EnrollmentDate</li>
+                </ul>
+                <p class="mt-3 text-xs text-indigo-500">Links student to class.</p>
+            </div>
+
+            <!-- Table: Attendance -->
+            <div class="bg-card-bg p-6 rounded-xl shadow-lg border-t-4 border-orange-500">
+                <h2 class="text-2xl font-bold text-orange-700 mb-3">Attendance</h2>
+                <ul class="space-y-2 text-sm">
+                    <li class="font-bold text-pk-color">AttendanceID (PK)</li>
+                    <li class="font-semibold text-fk-color">EnrollmentID (FK -> Enrollments)</li>
+                    <li>AttendanceDate</li>
+                    <li>Status (P, A, L)</li>
+                </ul>
+                <p class="mt-3 text-xs text-orange-500">Log: Tracks daily status.</p>
+            </div>
+
+            <!-- Table: Grades -->
+            <div class="bg-card-bg p-6 rounded-xl shadow-lg border-t-4 border-red-500">
+                <h2 class="text-2xl font-bold text-red-700 mb-3">Grades</h2>
+                <ul class="space-y-2 text-sm">
+                    <li class="font-bold text-pk-color">GradeID (PK)</li>
+                    <li class="font-semibold text-fk-color">EnrollmentID (FK -> Enrollments)</li>
+                    <li>AssignmentName</li>
+                    <li>ScoreReceived</li>
+                    <li>MaxScore</li>
+                    <li>DateRecorded</li>
+                </ul>
+                <p class="mt-3 text-xs text-red-500">Log: Stores scores for assignments.</p>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+</html>
+

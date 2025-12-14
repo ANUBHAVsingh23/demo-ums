@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Reports - SMS</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Data Storage -->
+    <script src="./js/dataStorage.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-blue': '#1e40af',
+                        'secondary-green': '#10b981',
+                        'bg-light': '#f9fafb',
+                        'card-bg': '#ffffff',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+
+        function loadStudentReport() {
+            const studentId = document.getElementById('studentSelect').value;
+            const reportContainer = document.getElementById('reportContainer');
+            
+            if (!studentId) {
+                reportContainer.innerHTML = '<p class="text-gray-500 text-center p-8">Please select a student to view their report.</p>';
+                return;
+            }
+
+            const student = smsStorage.getStudentById(studentId);
+            const enrollments = smsStorage.getEnrollmentsByStudentId(studentId);
+            
+            if (!student) {
+                reportContainer.innerHTML = '<p class="text-red-500 text-center p-8">Student not found.</p>';
+                return;
+            }
+
+            let reportHTML = `
+                <div class="bg-white rounded-lg shadow-xl border-2 border-gray-200 overflow-hidden">
+                    <!-- Report Card Header -->
+                    <div class="bg-gradient-to-r from-primary-blue to-blue-600 text-white p-6">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4">
+                                <img src="logo2.png" alt="School Logo" class="w-16 h-16 bg-white rounded-full p-2">
+                                <div>
+                                    <h1 class="text-2xl font-bold">Lovely Professional University</h1>
+                                    <p class="text-blue-100">Academic Report Card</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-sm opacity-90">Academic Year 2025-2026</div>
+                                <div class="text-sm opacity-90">Generated: ${new Date().toLocaleDateString()}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Student Information Section -->
+                    <div class="p-6 bg-gray-50 border-b">
+                        <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-primary-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                            Student Information
+                        </h2>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="space-y-3">
+                                <div class="flex justify-between border-b pb-1">
+                                    <span class="font-medium text-gray-600">Full Name:</span>
+                                    <span class="font-semibold text-gray-800">${student.firstName} ${student.lastName}</span>
+                                </div>
+                                <div class="flex justify-between border-b pb-1">
+                                    <span class="font-medium text-gray-600">Student ID:</span>
+                                    <span class="font-mono text-primary-blue font-semibold">${student.id}</span>
+                                </div>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex justify-between border-b pb-1">
+                                    <span class="font-medium text-gray-600">Grade Level:</span>
+                                    <span class="font-semibold text-gray-800">${student.gradeLevel}</span>
+                                </div>
+                                <div class="flex justify-between border-b pb-1">
+                                    <span class="font-medium text-gray-600">Date of Birth:</span>
+                                    <span class="font-semibold text-gray-800">${student.dob}</span>
+                                </div>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex justify-between border-b pb-1">
+                                    <span class="font-medium text-gray-600">Enrollment Date:</span>
+                                    <span class="font-semibold text-gray-800">${student.enrollmentDate}</span>
+                                </div>
+                                <div class="flex justify-between border-b pb-1">
+                                    <span class="font-medium text-gray-600">Expected Graduation:</span>
+                                    <span class="font-semibold text-gray-800">${student.gradYear}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Academic Summary -->
+                    <div class="p-6">
+                        <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-secondary-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                            Academic Performance Summary
+                        </h2>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                            <div class="bg-blue-50 p-4 rounded-lg text-center border">
+                                <div class="text-2xl font-bold text-primary-blue">${enrollments.length}</div>
+                                <div class="text-sm text-gray-600">Classes Enrolled</div>
+                            </div>
+                            <div class="bg-green-50 p-4 rounded-lg text-center border">
+                                <div class="text-2xl font-bold text-secondary-green" id="overall-gpa">--</div>
+                                <div class="text-sm text-gray-600">Overall GPA</div>
+                            </div>
+                            <div class="bg-yellow-50 p-4 rounded-lg text-center border">
+                                <div class="text-2xl font-bold text-yellow-600" id="attendance-rate">--</div>
+                                <div class="text-sm text-gray-600">Attendance Rate</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Process each enrollment (class)
+            enrollments.forEach(enrollment => {
+                const classData = smsStorage.getClassById(enrollment.classId);
+                const teacher = classData ? smsStorage.getTeacherById(classData.teacherId) : null;
+                const subject = classData ? smsStorage.getSubjectById(classData.subjectId) : null;
+                
+                // Get grades for this enrollment
+                const grades = smsStorage.getGradesByEnrollmentId(enrollment.id);
+                
+                // Get attendance for this enrollment
+                const attendance = smsStorage.getAttendanceByEnrollmentId(enrollment.id);
+                
+                // Calculate attendance statistics
+                const totalDays = attendance.length;
+                const presentDays = attendance.filter(a => a.status === 'P').length;
+                const attendanceRate = totalDays > 0 ? ((presentDays / totalDays) * 100).toFixed(1) : 'N/A';
+                
+                // Calculate grade average
+                const gradeAverage = grades.length > 0 ? 
+                    (grades.reduce((sum, grade) => sum + grade.score, 0) / grades.length).toFixed(1) : 'N/A';
+
+                reportHTML += `
+                    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                        <h3 class="text-xl font-bold text-secondary-green mb-4">
+                            ${classData ? classData.className : 'Unknown Class'}
+                        </h3>
+                        <div class="grid grid-cols-3 gap-4 mb-4">
+                            <div>
+                                <p><span class="font-medium">Teacher:</span> ${teacher ? `${teacher.firstName} ${teacher.lastName}` : 'Unknown'}</p>
+                                <p><span class="font-medium">Subject:</span> ${subject ? subject.subjectName : 'Unknown'}</p>
+                            </div>
+                            <div>
+                                <p><span class="font-medium">Enrollment Date:</span> ${enrollment.enrollmentDate}</p>
+                                <p><span class="font-medium">Semester:</span> ${classData ? `${classData.semester} ${classData.classYear}` : 'Unknown'}</p>
+                            </div>
+                            <div>
+                                <p><span class="font-medium">Grade Average:</span> <span class="text-lg font-bold ${gradeAverage >= 70 ? 'text-green-600' : gradeAverage >= 60 ? 'text-yellow-600' : 'text-red-600'}">${gradeAverage}${gradeAverage !== 'N/A' ? '%' : ''}</span></p>
+                                <p><span class="font-medium">Attendance Rate:</span> <span class="text-lg font-bold ${attendanceRate >= 90 ? 'text-green-600' : attendanceRate >= 80 ? 'text-yellow-600' : 'text-red-600'}">${attendanceRate}${attendanceRate !== 'N/A' ? '%' : ''}</span></p>
+                            </div>
+                        </div>
+                        
+                        <!-- Grades Section -->
+                        <div class="mb-4">
+                            <h4 class="font-semibold text-gray-700 mb-2">Grades (${grades.length} assignments)</h4>
+                            ${grades.length > 0 ? `
+                                <div class="overflow-x-auto">
+                                    <table class="min-w-full text-sm">
+                                        <thead class="bg-gray-50">
+                                            <tr>
+                                                <th class="px-3 py-2 text-left">Assignment</th>
+                                                <th class="px-3 py-2 text-left">Score</th>
+                                                <th class="px-3 py-2 text-left">Date</th>
+                                                <th class="px-3 py-2 text-left">Notes</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${grades.map(grade => `
+                                                <tr class="border-b">
+                                                    <td class="px-3 py-2">${grade.assignmentName}</td>
+                                                    <td class="px-3 py-2"><span class="font-medium ${grade.score >= 70 ? 'text-green-600' : grade.score >= 60 ? 'text-yellow-600' : 'text-red-600'}">${grade.score}%</span></td>
+                                                    <td class="px-3 py-2">${grade.gradeDate}</td>
+                                                    <td class="px-3 py-2">${grade.notes || '-'}</td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            ` : '<p class="text-gray-500">No grades recorded yet.</p>'}
+                        </div>
+                        
+                        <!-- Attendance Section -->
+                        <div>
+                            <h4 class="font-semibold text-gray-700 mb-2">Recent Attendance (${totalDays} days recorded)</h4>
+                            ${attendance.length > 0 ? `
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <div class="flex flex-wrap gap-1">
+                                            ${attendance.slice(-20).map(att => `
+                                                <span class="inline-block w-6 h-6 text-xs rounded text-center leading-6 ${
+                                                    att.status === 'P' ? 'bg-green-500 text-white' :
+                                                    att.status === 'A' ? 'bg-red-500 text-white' :
+                                                    att.status === 'L' ? 'bg-yellow-500 text-white' :
+                                                    'bg-blue-500 text-white'
+                                                }" title="${att.attendanceDate} - ${att.status === 'P' ? 'Present' : att.status === 'A' ? 'Absent' : att.status === 'L' ? 'Late' : 'Excused'}">${att.status}</span>
+                                            `).join('')}
+                                        </div>
+                                        <p class="text-xs text-gray-500 mt-2">Last 20 days (P=Present, A=Absent, L=Late, E=Excused)</p>
+                                    </div>
+                                    <div class="text-sm">
+                                        <p><span class="font-medium">Present:</span> ${attendance.filter(a => a.status === 'P').length} days</p>
+                                        <p><span class="font-medium">Absent:</span> ${attendance.filter(a => a.status === 'A').length} days</p>
+                                        <p><span class="font-medium">Late:</span> ${attendance.filter(a => a.status === 'L').length} days</p>
+                                        <p><span class="font-medium">Excused:</span> ${attendance.filter(a => a.status === 'E').length} days</p>
+                                    </div>
+                                </div>
+                            ` : '<p class="text-gray-500">No attendance recorded yet.</p>'}
+                        </div>
+                    </div>
+                `;
+            });
+
+            if (enrollments.length === 0) {
+                reportHTML += `
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <p class="text-gray-500 text-center">This student is not enrolled in any classes yet.</p>
+                    </div>
+                `;
+            }
+
+            reportContainer.innerHTML = reportHTML;
+        }
+
+        function loadStudents() {
+            const students = smsStorage.getAllStudents();
+            const studentSelect = document.getElementById('studentSelect');
+            
+            studentSelect.innerHTML = '<option value="" disabled selected>Select a student...</option>';
+            
+            students.forEach(student => {
+                const option = document.createElement('option');
+                option.value = student.id;
+                option.textContent = `${student.firstName} ${student.lastName} (Grade ${student.gradeLevel})`;
+                studentSelect.appendChild(option);
+            });
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStudents();
+        });
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+    </style>
+</head>
+<body class="bg-bg-light min-h-screen font-sans">
+
+    <!-- Header & Navigation -->
+    <header class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div class="text-2xl font-extrabold text-primary-blue flex items-center">
+                <svg class="w-6 h-6 mr-2 text-secondary-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                Student Reports
+            </div>
+            <nav class="hidden sm:block">
+                <a href="./index.html" class="text-gray-600 hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition duration-150">← Back to Dashboard</a>
+                <a href="./data_management.html" class="text-white bg-secondary-green hover:bg-green-600 px-3 py-2 rounded-full text-sm font-medium transition duration-150 shadow-md ml-4">Data Management</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="bg-card-bg p-8 rounded-xl shadow-lg border-t-8 border-primary-blue mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 mb-6">Student Academic Reports</h1>
+            <p class="text-gray-500 mb-6">View comprehensive reports including grades, attendance, and academic progress for each student.</p>
+
+            <!-- Student Selection -->
+            <div class="mb-8">
+                <label for="studentSelect" class="block text-sm font-medium text-gray-700 mb-2">Select Student</label>
+                <select id="studentSelect" onchange="loadStudentReport()" class="w-full md:w-96 p-3 border border-gray-300 rounded-lg bg-white focus:ring-primary-blue focus:border-primary-blue transition duration-150">
+                    <option value="" disabled selected>Select a student...</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Report Container -->
+        <div id="reportContainer">
+            <div class="bg-white rounded-lg shadow-lg p-8 text-center">
+                <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                <p class="text-gray-500">Select a student above to view their detailed academic report.</p>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

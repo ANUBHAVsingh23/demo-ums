@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lovely Management System  - Login</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Use the same custom colors defined in the dashboard
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-blue': '#1e40af', // Existing blue
+                        'secondary-green': '#10b981', 
+                        'bg-light': '#f9fafb',
+                        'card-bg': '#ffffff',
+                        'google-red': '#db4437', // Google brand color
+                        'facebook-blue': '#4267B2', // Facebook brand color
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+
+        // Authentication logic
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('error-message');
+            const submitButton = document.getElementById('submit-btn');
+            
+            // Clear previous errors
+            errorDiv.classList.add('hidden');
+            
+            // Basic validation
+            if (!username || !password) {
+                showError('Please fill in all required fields.');
+                return;
+            }
+            
+            // Show loading state
+            submitButton.disabled = true;
+            submitButton.innerHTML = `
+                <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Authenticating...
+            `;
+            
+            // Simulate authentication delay
+            setTimeout(() => {
+                authenticateUser(username, password);
+            }, 1500);
+        }
+
+        function authenticateUser(username, password) {
+            // Admin and user credentials for the Lovely Management System 
+            const validCredentials = [
+                // Admin Accounts
+                { 
+                    username: 'admin', 
+                    password: 'SMS@2024!', 
+                    role: 'System Administrator',
+                    permissions: ['full_access', 'user_management', 'system_settings', 'reports', 'data_export'],
+                    email: 'admin@school.edu'
+                },
+                { 
+                    username: 'superadmin', 
+                    password: 'SuperAdmin@123', 
+                    role: 'Super Administrator',
+                    permissions: ['full_access', 'user_management', 'system_settings', 'reports', 'data_export', 'system_maintenance'],
+                    email: 'superadmin@school.edu'
+                },
+                { 
+                    username: 'principal', 
+                    password: 'Principal@2024', 
+                    role: 'Principal',
+                    permissions: ['full_access', 'reports', 'student_management', 'teacher_management'],
+                    email: 'principal@school.edu'
+                },
+                
+                // Staff Accounts
+                { 
+                    username: 'teacher', 
+                    password: 'Teacher@123', 
+                    role: 'Teacher',
+                    permissions: ['student_view', 'grade_entry', 'attendance', 'class_management'],
+                    email: 'teacher@school.edu'
+                },
+                { 
+                    username: 'registrar', 
+                    password: 'Registrar@123', 
+                    role: 'Registrar',
+                    permissions: ['student_management', 'enrollment', 'reports', 'data_entry'],
+                    email: 'registrar@school.edu'
+                },
+                { 
+                    username: 'clerk', 
+                    password: 'Clerk@123', 
+                    role: 'Administrative Clerk',
+                    permissions: ['data_entry', 'student_view', 'basic_reports'],
+                    email: 'clerk@school.edu'
+                },
+                
+                // Demo Account
+                { 
+                    username: 'demo', 
+                    password: 'demo123', 
+                    role: 'Demo User',
+                    permissions: ['limited_access', 'view_only'],
+                    email: 'demo@school.edu'
+                }
+            ];
+            
+            // Check email format
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            let user = null;
+            
+            // Find matching user by username or email
+            user = validCredentials.find(cred => 
+                cred.username.toLowerCase() === username.toLowerCase() || 
+                (emailPattern.test(username) && cred.email.toLowerCase() === username.toLowerCase())
+            );
+            
+            const submitButton = document.getElementById('submit-btn');
+            
+            if (user && user.password === password) {
+                // Successful login
+                const userData = {
+                    username: user.username,
+                    role: user.role,
+                    permissions: user.permissions,
+                    email: user.email,
+                    loginTime: new Date().toISOString(),
+                    sessionId: generateSessionId()
+                };
+                
+                localStorage.setItem('currentUser', JSON.stringify(userData));
+                localStorage.setItem('isAuthenticated', 'true');
+                localStorage.setItem('sessionExpiry', new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString()); // 8 hours
+                
+                submitButton.innerHTML = `
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    Welcome ${user.role}!
+                `;
+                submitButton.classList.remove('bg-primary-blue', 'hover:bg-blue-800');
+                submitButton.classList.add('bg-secondary-green');
+                
+                // Show success message with role
+                const successDiv = document.createElement('div');
+                successDiv.className = 'bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg text-sm mb-4';
+                successDiv.innerHTML = `
+                    <div class="flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        <div>
+                            <p class="font-semibold">Login Successful!</p>
+                            <p class="text-xs">Logged in as: ${user.role}</p>
+                        </div>
+                    </div>
+                `;
+                
+                const errorDiv = document.getElementById('error-message');
+                errorDiv.parentNode.insertBefore(successDiv, errorDiv);
+                
+                // Redirect after success message
+                setTimeout(() => {
+                    window.location.href = './index.html';
+                }, 1500);
+                
+            } else {
+                // Failed login
+                showError('Invalid credentials. Please check your username/email and password.');
+                resetSubmitButton();
+                
+                // Log failed attempt (in real app, this would go to server)
+                console.warn('Failed login attempt:', { username, timestamp: new Date().toISOString() });
+            }
+        }
+
+        function generateSessionId() {
+            return Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error-message');
+            errorDiv.textContent = message;
+            errorDiv.classList.remove('hidden');
+            
+            // Shake animation
+            errorDiv.classList.add('animate-pulse');
+            setTimeout(() => {
+                errorDiv.classList.remove('animate-pulse');
+            }, 1000);
+        }
+
+        function resetSubmitButton() {
+            const submitButton = document.getElementById('submit-btn');
+            submitButton.disabled = false;
+            submitButton.innerHTML = 'Login to Dashboard';
+            submitButton.classList.remove('bg-secondary-green');
+            submitButton.classList.add('bg-primary-blue', 'hover:bg-blue-800');
+        }
+
+        function handleSocialLogin(provider) {
+            alert(`${provider} login is not implemented in this demo. Please use the form login with demo credentials.`);
+        }
+
+        // Input validation
+        function validateInput(input) {
+            const value = input.value.trim();
+            const errorSpan = input.nextElementSibling;
+            
+            if (input.id === 'username') {
+                if (value.length < 3) {
+                    showInputError(input, 'Username must be at least 3 characters long');
+                    return false;
+                } else {
+                    hideInputError(input);
+                    return true;
+                }
+            }
+            
+            if (input.id === 'password') {
+                if (value.length < 6) {
+                    showInputError(input, 'Password must be at least 6 characters long');
+                    return false;
+                } else {
+                    hideInputError(input);
+                    return true;
+                }
+            }
+            
+            return true;
+        }
+
+        function showInputError(input, message) {
+            input.classList.add('border-red-500', 'bg-red-50');
+            input.classList.remove('border-gray-300');
+            
+            let errorSpan = input.parentElement.querySelector('.error-text');
+            if (!errorSpan) {
+                errorSpan = document.createElement('span');
+                errorSpan.className = 'error-text text-red-500 text-xs mt-1 block';
+                input.parentElement.appendChild(errorSpan);
+            }
+            errorSpan.textContent = message;
+        }
+
+        function hideInputError(input) {
+            input.classList.remove('border-red-500', 'bg-red-50');
+            input.classList.add('border-gray-300');
+            
+            const errorSpan = input.parentElement.querySelector('.error-text');
+            if (errorSpan) {
+                errorSpan.remove();
+            }
+        }
+
+        // Show/hide password functionality
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('toggle-icon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.innerHTML = `
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"></path>
+                `;
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.innerHTML = `
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                `;
+            }
+        }
+
+        // Initialize page functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if already logged in
+            if (localStorage.getItem('isAuthenticated') === 'true') {
+                const sessionExpiry = localStorage.getItem('sessionExpiry');
+                
+                if (sessionExpiry && new Date() < new Date(sessionExpiry)) {
+                    // Still valid session, redirect to dashboard
+                    window.location.href = './index.html';
+                    return;
+                } else {
+                    // Session expired, clear storage
+                    localStorage.removeItem('isAuthenticated');
+                    localStorage.removeItem('currentUser');
+                    localStorage.removeItem('sessionExpiry');
+                }
+            }
+            
+            // Initialize credentials toggle
+            const toggleBtn = document.getElementById('toggle-credentials');
+            const credentialsList = document.getElementById('credentials-list');
+            
+            if (toggleBtn && credentialsList) {
+                toggleBtn.addEventListener('click', function() {
+                    const isHidden = credentialsList.classList.contains('hidden');
+                    
+                    if (isHidden) {
+                        credentialsList.classList.remove('hidden');
+                        credentialsList.style.animation = 'fadeIn 0.3s ease-in';
+                        toggleBtn.textContent = 'Hide';
+                        toggleBtn.classList.add('text-red-600');
+                        toggleBtn.classList.remove('text-primary-blue');
+                    } else {
+                        credentialsList.classList.add('hidden');
+                        toggleBtn.textContent = 'Show';
+                        toggleBtn.classList.remove('text-red-600');
+                        toggleBtn.classList.add('text-primary-blue');
+                    }
+                });
+            }
+        });
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        /* Custom animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-fadeIn {
+            animation: fadeIn 0.3s ease-in;
+        }
+    </style>
+</head>
+
+<body class="bg-primary-blue/90 font-sans min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-md bg-white rounded-xl shadow-2xl p-6 sm:p-8 space-y-6 transform transition-all duration-300 hover:shadow-primary-blue/50">
+
+        <div class="text-center">
+            <img src="logo2.png" alt="School Logo" class="w-16 h-16 mx-auto mb-4">
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-800">Welcome Back!</h1>
+            <p class="text-gray-500 mt-2 text-sm sm:text-base">Only for <b>Authorized</b> Person</p>
+        </div>
+
+        <!-- Error Message -->
+        <div id="error-message" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg text-sm" role="alert">
+            <!-- Error message will be inserted here -->
+        </div>
+
+        <!-- Demo Credentials Info -->
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs">
+            <p class="font-semibold text-blue-800 mb-1">Demo Credentials:</p>
+            <div class="grid grid-cols-2 gap-2 text-blue-700">
+                <div>• admin / admin123</div>
+                <div>• teacher / teacher123</div>
+                <div>• staff / staff123</div>
+                <div>• demo / demo</div>
+            </div>
+        </div>
+
+        <form class="space-y-6" onsubmit="handleLogin(event)">
+            
+            <div>
+                <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Username or Email</label>
+                <input 
+                    type="text" 
+                    id="username" 
+                    name="username" 
+                    required 
+                    placeholder="Enter your username or email"
+                    onblur="validateInput(this)"
+                    class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition duration-150 text-sm sm:text-base"
+                >
+            </div>
+
+            <div>
+                <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                <div class="relative">
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        required 
+                        placeholder="Enter your password"
+                        onblur="validateInput(this)"
+                        class="w-full px-4 py-2.5 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-blue focus:border-primary-blue transition duration-150 text-sm sm:text-base"
+                    >
+                    <button 
+                        type="button" 
+                        onclick="togglePassword()" 
+                        class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600"
+                    >
+                        <svg id="toggle-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-sm">
+                <label class="flex items-center">
+                    <input type="checkbox" class="rounded border-gray-300 text-primary-blue focus:ring-primary-blue">
+                    <span class="ml-2 text-gray-600">Remember me</span>
+                </label>
+                <a href="#" class="font-medium text-primary-blue hover:text-blue-700 transition duration-150">
+                    Forgot Password?
+                </a>
+            </div>
+
+            <button 
+                type="submit"
+                id="submit-btn"
+                class="w-full py-2.5 text-base sm:text-lg font-semibold text-white bg-primary-blue rounded-lg shadow-md hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-primary-blue/50 transition duration-200 ease-in-out transform hover:scale-[1.01] disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+            >
+                Login to Dashboard
+            </button>
+
+        </form>
+
+        <!-- Demo Credentials Section -->
+        <div class="mt-8 p-4 bg-gray-50 rounded-lg border">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-semibold text-gray-700">Demo Credentials</h3>
+                <button type="button" id="toggle-credentials" class="text-primary-blue hover:text-blue-800 text-xs font-medium">
+                    Show
+                </button>
+            </div>
+            <div id="credentials-list" class="hidden space-y-2 text-xs">
+                <div class="bg-white p-3 rounded border">
+                    <p class="font-semibold text-red-600">System Administrator</p>
+                    <p><span class="text-gray-600">Username:</span> admin</p>
+                    <p><span class="text-gray-600">Password:</span> SMS@2024!</p>
+                    <p class="text-xs text-gray-500 mt-1">Full system access & user management</p>
+                </div>
+                <div class="bg-white p-3 rounded border">
+                    <p class="font-semibold text-blue-600">Super Administrator</p>
+                    <p><span class="text-gray-600">Username:</span> superadmin</p>
+                    <p><span class="text-gray-600">Password:</span> SuperAdmin@123</p>
+                    <p class="text-xs text-gray-500 mt-1">Complete system control & maintenance</p>
+                </div>
+                <div class="bg-white p-3 rounded border">
+                    <p class="font-semibold text-purple-600">Principal</p>
+                    <p><span class="text-gray-600">Username:</span> principal</p>
+                    <p><span class="text-gray-600">Password:</span> Principal@2024</p>
+                    <p class="text-xs text-gray-500 mt-1">Academic oversight & management</p>
+                </div>
+                <div class="bg-white p-3 rounded border">
+                    <p class="font-semibold text-green-600">Teacher</p>
+                    <p><span class="text-gray-600">Username:</span> teacher</p>
+                    <p><span class="text-gray-600">Password:</span> Teacher@123</p>
+                    <p class="text-xs text-gray-500 mt-1">Grade entry, attendance & class management</p>
+                </div>
+                <div class="bg-white p-3 rounded border">
+                    <p class="font-semibold text-yellow-600">Registrar</p>
+                    <p><span class="text-gray-600">Username:</span> registrar</p>
+                    <p><span class="text-gray-600">Password:</span> Registrar@123</p>
+                    <p class="text-xs text-gray-500 mt-1">Student enrollment & academic records</p>
+                </div>
+                <div class="bg-white p-3 rounded border">
+                    <p class="font-semibold text-indigo-600">Administrative Clerk</p>
+                    <p><span class="text-gray-600">Username:</span> clerk</p>
+                    <p><span class="text-gray-600">Password:</span> Clerk@123</p>
+                    <p class="text-xs text-gray-500 mt-1">Data entry & basic reporting</p>
+                </div>
+                <div class="bg-white p-3 rounded border">
+                    <p class="font-semibold text-gray-600">Demo User</p>
+                    <p><span class="text-gray-600">Username:</span> demo</p>
+                    <p><span class="text-gray-600">Password:</span> demo123</p>
+                    <p class="text-xs text-gray-500 mt-1">Limited access for demonstration</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-4 pt-4">
+            <div class="relative flex items-center">
+                <div class="flex-grow border-t border-gray-300"></div>
+                <span class="flex-shrink mx-4 text-gray-500 text-sm">Or sign in with</span>
+                <div class="flex-grow border-t border-gray-300"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button 
+                    type="button"
+                    onclick="handleSocialLogin('Google')"
+                    class="flex items-center justify-center py-2.5 px-4 text-white bg-google-red rounded-lg shadow-md hover:bg-red-700 transition duration-200 focus:ring-2 focus:ring-google-red/50 focus:outline-none text-sm font-medium"
+                >
+                    <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12.481 10.375l-.462 2.518h2.001c-.13 1.144-.755 2.14-1.776 2.808l1.391 1.077c1.082-.782 1.838-2.023 2.112-3.487h-3.791zm-4.322 1.545v-2.88h3.945c.063.292.099.6.099.932 0 1.107-.272 2.126-.749 3.033l-3.295-1.085zm.002 4.494c1.192 0 2.22-.39 3.096-1.057l1.391 1.077c-1.121.79-2.512 1.272-4.487 1.272-3.328 0-6.19-2.316-6.19-5.748s2.862-5.748 6.19-5.748c1.783 0 3.328.675 4.542 1.89l1.637-1.637c-1.583-1.465-3.69-2.34-6.179-2.34-4.832 0-8.75 3.918-8.75 8.75s3.918 8.75 8.75 8.75z"/>
+                    </svg>
+                    <span class="hidden sm:inline">Google</span>
+                    <span class="sm:hidden">Google</span>
+                </button>
+
+                <button 
+                    type="button"
+                    onclick="handleSocialLogin('Facebook')"
+                    class="flex items-center justify-center py-2.5 px-4 text-white bg-facebook-blue rounded-lg shadow-md hover:bg-blue-700 transition duration-200 focus:ring-2 focus:ring-facebook-blue/50 focus:outline-none text-sm font-medium"
+                >
+                    <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M14 11h2.5L17 8.5h-2.5V7c0-.55.45-1 1-1h1.5V3.5c-.25 0-1.19-.05-2.28-.05-2.5 0-4.17 1.53-4.17 4.2V8.5H8.5V11H10v12h4V11z"/>
+                    </svg>
+                    <span class="hidden sm:inline">Facebook</span>
+                    <span class="sm:hidden">Facebook</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="text-center pt-4 border-t border-gray-100">
+            <p class="text-xs text-gray-500">
+                Lovely Management System  v2.0
+            </p>
+            <p class="text-xs text-gray-400 mt-1">
+                Secure • Reliable • Efficient
+            </p>
+        </div>
+
+    </div>
+</body>
+</html>

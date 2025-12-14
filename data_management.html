@@ -1,0 +1,266 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Management - SMS</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Data Storage -->
+    <script src="./js/dataStorage.js"></script>
+    <!-- Load Demo Data -->
+    <script src="./js/demoData.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-blue': '#1e40af',
+                        'secondary-green': '#10b981',
+                        'bg-light': '#f9fafb',
+                        'card-bg': '#ffffff',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+
+        function exportData() {
+            try {
+                const allData = smsStorage.exportAllData();
+                const dataStr = JSON.stringify(allData, null, 2);
+                const dataBlob = new Blob([dataStr], {type: 'application/json'});
+                
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(dataBlob);
+                link.download = `sms-data-backup-${new Date().toISOString().split('T')[0]}.json`;
+                link.click();
+                
+                showMessage('Data exported successfully!', 'success');
+            } catch (error) {
+                showMessage('Error exporting data: ' + error.message, 'error');
+            }
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    const result = smsStorage.importAllData(importedData);
+                    
+                    if (result.success) {
+                        showMessage('Data imported successfully!', 'success');
+                        updateStatistics();
+                    } else {
+                        showMessage('Error importing data: ' + result.error, 'error');
+                    }
+                } catch (error) {
+                    showMessage('Error parsing file: ' + error.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function clearAllData() {
+            if (confirm('Are you sure you want to delete ALL data? This action cannot be undone!')) {
+                smsStorage.clearAllData();
+                showMessage('All data cleared successfully!', 'success');
+                updateStatistics();
+            }
+        }
+
+        function loadDemoData() {
+            if (confirm('This will replace all existing data with demo data. Continue?')) {
+                const stats = loadDemoData();
+                showMessage(`Demo data loaded! Added ${stats.subjects} subjects, ${stats.teachers} teachers, ${stats.students} students, ${stats.classes} classes, and ${stats.enrollments} enrollments.`, 'success');
+                updateStatistics();
+            }
+        }
+
+        function showMessage(message, type) {
+            const feedbackBox = document.getElementById('feedbackBox');
+            feedbackBox.textContent = message;
+            feedbackBox.classList.remove('hidden', 'bg-green-100', 'bg-red-100', 'text-green-800', 'text-red-800');
+            
+            if (type === 'success') {
+                feedbackBox.classList.add('bg-green-100', 'text-green-800');
+            } else {
+                feedbackBox.classList.add('bg-red-100', 'text-red-800');
+            }
+        }
+
+        function updateStatistics() {
+            document.getElementById('studentCount').textContent = smsStorage.getAllStudents().length;
+            document.getElementById('teacherCount').textContent = smsStorage.getAllTeachers().length;
+            document.getElementById('subjectCount').textContent = smsStorage.getAllSubjects().length;
+            document.getElementById('classCount').textContent = smsStorage.getAllClasses().length;
+            document.getElementById('enrollmentCount').textContent = smsStorage.getAllEnrollments().length;
+            document.getElementById('gradeCount').textContent = smsStorage.getAllGrades().length;
+            document.getElementById('attendanceCount').textContent = smsStorage.getAllAttendance().length;
+        }
+
+        function viewData(type) {
+            const data = smsStorage.getAll(type);
+            const modal = document.getElementById('dataModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalContent = document.getElementById('modalContent');
+            
+            modalTitle.textContent = `${type.charAt(0).toUpperCase() + type.slice(1)} Data`;
+            modalContent.innerHTML = `<pre class="bg-gray-100 p-4 rounded text-xs overflow-auto max-h-96">${JSON.stringify(data, null, 2)}</pre>`;
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('dataModal').classList.add('hidden');
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            updateStatistics();
+        });
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+    </style>
+</head>
+<body class="bg-bg-light min-h-screen font-sans">
+
+    <!-- Header & Navigation -->
+    <header class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div class="text-2xl font-extrabold text-primary-blue flex items-center">
+                <svg class="w-6 h-6 mr-2 text-secondary-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"></path></svg>
+                Data Management
+            </div>
+            <nav class="hidden sm:block">
+                <a href="./index.html" class="text-gray-600 hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition duration-150">← Back to Dashboard</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="bg-card-bg p-8 rounded-xl shadow-lg border-t-8 border-primary-blue">
+            <h1 class="text-3xl font-bold text-gray-800 mb-6">Local Data Storage Management</h1>
+            <p class="text-gray-500 mb-8">Manage your Lovely Management System  data stored locally in your browser.</p>
+
+            <!-- Feedback Message Box -->
+            <div id="feedbackBox" class="hidden p-3 rounded-lg text-sm font-medium mb-6" role="alert">
+                <!-- Message will be inserted here -->
+            </div>
+
+            <!-- Statistics Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4 mb-8">
+                <div class="bg-blue-50 p-4 rounded-lg text-center">
+                    <div class="text-2xl font-bold text-primary-blue" id="studentCount">0</div>
+                    <div class="text-sm text-gray-600">Students</div>
+                    <button onclick="viewData('students')" class="text-xs text-blue-600 hover:underline mt-1">View</button>
+                </div>
+                <div class="bg-green-50 p-4 rounded-lg text-center">
+                    <div class="text-2xl font-bold text-secondary-green" id="teacherCount">0</div>
+                    <div class="text-sm text-gray-600">Teachers</div>
+                    <button onclick="viewData('teachers')" class="text-xs text-green-600 hover:underline mt-1">View</button>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-lg text-center">
+                    <div class="text-2xl font-bold text-purple-600" id="subjectCount">0</div>
+                    <div class="text-sm text-gray-600">Subjects</div>
+                    <button onclick="viewData('subjects')" class="text-xs text-purple-600 hover:underline mt-1">View</button>
+                </div>
+                <div class="bg-orange-50 p-4 rounded-lg text-center">
+                    <div class="text-2xl font-bold text-orange-600" id="classCount">0</div>
+                    <div class="text-sm text-gray-600">Classes</div>
+                    <button onclick="viewData('classes')" class="text-xs text-orange-600 hover:underline mt-1">View</button>
+                </div>
+                <div class="bg-pink-50 p-4 rounded-lg text-center">
+                    <div class="text-2xl font-bold text-pink-600" id="enrollmentCount">0</div>
+                    <div class="text-sm text-gray-600">Enrollments</div>
+                    <button onclick="viewData('enrollments')" class="text-xs text-pink-600 hover:underline mt-1">View</button>
+                </div>
+                <div class="bg-indigo-50 p-4 rounded-lg text-center">
+                    <div class="text-2xl font-bold text-indigo-600" id="gradeCount">0</div>
+                    <div class="text-sm text-gray-600">Grades</div>
+                    <button onclick="viewData('grades')" class="text-xs text-indigo-600 hover:underline mt-1">View</button>
+                </div>
+                <div class="bg-teal-50 p-4 rounded-lg text-center">
+                    <div class="text-2xl font-bold text-teal-600" id="attendanceCount">0</div>
+                    <div class="text-sm text-gray-600">Attendance</div>
+                    <button onclick="viewData('attendance')" class="text-xs text-teal-600 hover:underline mt-1">View</button>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Load Demo Data -->
+                <div class="bg-white border border-blue-200 rounded-lg p-6">
+                    <h3 class="text-lg font-semibold text-blue-600 mb-3">🎯 Load Demo Data</h3>
+                    <p class="text-sm text-gray-600 mb-4">Load sample data to test the system with students, teachers, classes, and enrollments.</p>
+                    <button onclick="loadDemoData()" class="w-full bg-blue-500 text-white py-2 px-4 rounded-lg hover:bg-blue-600 transition duration-150">
+                        Load Demo Data
+                    </button>
+                </div>
+
+                <!-- Export Data -->
+                <div class="bg-white border border-gray-200 rounded-lg p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">📤 Export Data</h3>
+                    <p class="text-sm text-gray-600 mb-4">Download all your data as a JSON file backup.</p>
+                    <button onclick="exportData()" class="w-full bg-primary-blue text-white py-2 px-4 rounded-lg hover:bg-blue-800 transition duration-150">
+                        Export Data
+                    </button>
+                </div>
+
+                <!-- Import Data -->
+                <div class="bg-white border border-gray-200 rounded-lg p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">📥 Import Data</h3>
+                    <p class="text-sm text-gray-600 mb-4">Upload a JSON backup file to restore data.</p>
+                    <input type="file" id="importFile" accept=".json" onchange="importData(event)" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:bg-secondary-green file:text-white hover:file:bg-green-700">
+                </div>
+
+                <!-- Clear Data -->
+                <div class="bg-white border border-red-200 rounded-lg p-6">
+                    <h3 class="text-lg font-semibold text-red-600 mb-3">🗑️ Clear All Data</h3>
+                    <p class="text-sm text-gray-600 mb-4">Permanently delete all stored data. This cannot be undone!</p>
+                    <button onclick="clearAllData()" class="w-full bg-red-500 text-white py-2 px-4 rounded-lg hover:bg-red-600 transition duration-150">
+                        Clear All Data
+                    </button>
+                </div>
+            </div>
+
+            <!-- Data Storage Information -->
+            <div class="mt-8 bg-gray-50 p-6 rounded-lg">
+                <h3 class="text-lg font-semibold text-gray-800 mb-3">ℹ️ Storage Information</h3>
+                <ul class="text-sm text-gray-600 space-y-2">
+                    <li>• Data is stored locally in your browser's localStorage</li>
+                    <li>• Data persists between browser sessions but is device-specific</li>
+                    <li>• Clearing browser data will remove all school management data</li>
+                    <li>• Use export/import to backup and transfer data between devices</li>
+                    <li>• Each entity type (students, teachers, etc.) is stored as a separate JSON array</li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <!-- Data Viewing Modal -->
+    <div id="dataModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 id="modalTitle" class="text-lg font-bold text-gray-900"></h3>
+                    <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div id="modalContent" class="mt-2"></div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
